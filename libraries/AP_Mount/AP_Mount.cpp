@@ -645,10 +645,13 @@ void AP_Mount::send_gimbal_manager_status(mavlink_channel_t chan)
 // get poi information.  Returns true on success and fills in gimbal attitude, location and poi location
 bool AP_Mount::get_poi(uint8_t instance, Quaternion &quat, Location &loc, Location &poi_loc) const
 {
+    gcs().send_text(MAV_SEVERITY_INFO, "AP Mount init ....");
     auto *backend = get_instance(instance);
     if (backend == nullptr) {
+        gcs().send_text(MAV_SEVERITY_INFO, "No instance received from backend");
         return false;
     }
+    gcs().send_text(MAV_SEVERITY_INFO, "Instance received from backend");
     return backend->get_poi(instance, quat, loc, poi_loc);
 }
 #endif

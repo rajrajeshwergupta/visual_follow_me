@@ -9,7 +9,7 @@ extern const AP_HAL::HAL& hal;
 
 #define AP_MOUNT_UPDATE_DT 0.02     // update rate in seconds.  update() should be called at this rate
 #define AP_MOUNT_POI_REQUEST_TIMEOUT_MS 30000   // POI calculations continue to be updated for this many seconds after last request
-#define AP_MOUNT_POI_RESULT_TIMEOUT_MS  3000    // POI calculations valid for 3 seconds
+#define AP_MOUNT_POI_RESULT_TIMEOUT_MS  1000 // POI calculations valid for 1 second
 #define AP_MOUNT_POI_DIST_M_MAX         10000   // POI calculations limit of 10,000m (10km)
 
 // Default init function for every mount
@@ -484,6 +484,7 @@ void AP_Mount_Backend::write_log(uint64_t timestamp_us)
 // get poi information.  Returns true on success and fills in gimbal attitude, location and poi location
 bool AP_Mount_Backend::get_poi(uint8_t instance, Quaternion &quat, Location &loc, Location &poi_loc)
 {
+    gcs().send_text(MAV_SEVERITY_INFO, "AP Mount backend init....");
     WITH_SEMAPHORE(poi_calculation.sem);
 
     // record time of request
@@ -492,23 +493,27 @@ bool AP_Mount_Backend::get_poi(uint8_t instance, Quaternion &quat, Location &loc
 
     // check if poi calculated recently
     if (now_ms - poi_calculation.poi_update_ms > AP_MOUNT_POI_RESULT_TIMEOUT_MS) {
+        gcs().send_text(MAV_SEVERITY_INFO,"POI Calculated recently...returning false....");
         return false;
     }
 
     // check attitude is valid
     if (poi_calculation.att_quat.is_nan()) {
+        gcs().send_text(MAV_SEVERITY_INFO, "Attitude is not valid....");
         return false;
     }
 
     quat = poi_calculation.att_quat;
     loc = poi_calculation.loc;
     poi_loc = poi_calculation.poi_loc;
+    gcs().send_text(MAV_SEVERITY_INFO, "LATLON sent success from backend ...");
     return true;
 }
 
 // calculate the Location that the gimbal is pointing at
 void AP_Mount_Backend::calculate_poi()
 {
+    gcs().send_text(MAV_SEVERITY_INFO, "lat_lon calculation init ...");
     while (true) {
         // run this loop at 10hz
         hal.scheduler->delay(100);
@@ -526,6 +531,7 @@ void AP_Mount_Backend::calculate_poi()
         const AP_AHRS &ahrs = AP::ahrs();
         Location curr_loc;
         if (!ahrs.get_location(curr_loc)) {
+            gcs().send_text(MAV_SEVERITY_INFO, "Error in getting current location");
             continue;
         }
 
@@ -541,6 +547,7 @@ void AP_Mount_Backend::calculate_poi()
         auto terrain = AP_Terrain::get_singleton();
         float terrain_amsl_m;
         if ((terrain == nullptr) || !terrain->height_amsl(test_loc, terrain_amsl_m, true)) {
+            gcs().send_text(MAV_SEVERITY_INFO, "terrain altitude is null");
             continue;
         }
 
@@ -548,6 +555,7 @@ void AP_Mount_Backend::calculate_poi()
         Quaternion quat;
         if (!get_attitude_quaternion(quat)) {
             // gimbal attitude unavailable
+            gcs().send_text(MAV_SEVERITY_INFO, "Gimbal attitude unavailable");
             continue;
         }
 
@@ -572,17 +580,20 @@ void AP_Mount_Backend::calculate_poi()
             // fail if terrain alt cannot be retrieved
             if (!terrain->height_amsl(test_loc, terrain_amsl_m, true) || std::isnan(terrain_amsl_m)) {
                 get_terrain_alt_success = false;
+                gcs().send_text(MAV_SEVERITY_INFO, "terrain alt can not be retrieved");
                 continue;
             }
         }
 
         // if a fail occurred above when getting terrain alt then restart calculations from the beginning
         if (!get_terrain_alt_success) {
+            gcs().send_text(MAV_SEVERITY_INFO, "fail occurred above when getting terrain alt");
             continue;
         }
 
         if (total_dist_m >= AP_MOUNT_POI_DIST_M_MAX) {
             // unable to find terrain within dist_max
+             gcs().send_text(MAV_SEVERITY_INFO, "unable to find terrain within dist_max");
             continue;
         }
 
