@@ -471,9 +471,21 @@ bool AP_Camera_Backend::set_tracking(TrackingType tracking_type, const Vector2f&
 void AP_Camera_Backend::handle_message_camera_information(mavlink_channel_t chan, const mavlink_message_t &msg)
 {
     // accept the camera information only if its coming either from camera or from external tracking system
-    if (msg.sysid != _params.track_sysid || msg.compid != _params.track_compid) {
+    if (msg.sysid != _params.track_sysid || msg.compid != _params.track_compid) {      
+        gcs().send_text(MAV_SEVERITY_ERROR, "Camera: ignoring CAMERA_INFORMATION message from different sysid");
         return;
     }
+    
+    // Debug Prints
+    // if (msg.sysid !=_params.track_sysid){
+    //     gcs().send_text(MAV_SEVERITY_ERROR, "Camera: ignoring CAMERA_INFORMATION message from different sysid");
+    //     return;
+    // }
+
+    // if (msg.compid!=_params.track_compid){
+    //     gcs().send_text(MAV_SEVERITY_ERROR, "Camera: ignoring CAMERA_INFORMATION message from different compid");
+    //     return;
+    // }
 
     mavlink_msg_camera_information_decode(&msg, &camera_settings._cam_info);
 

@@ -261,6 +261,7 @@ void AP_Camera::init()
 void AP_Camera::handle_message(mavlink_channel_t chan, const mavlink_message_t &msg)
 {
     WITH_SEMAPHORE(_rsem);
+    // gcs().send_text(MAV_SEVERITY_WARNING, "Received in AP_camera handle message function");
 
     if (msg.msgid == MAVLINK_MSG_ID_DIGICAM_CONTROL) {
         // decode deprecated MavLink message that controls camera.
@@ -272,7 +273,12 @@ void AP_Camera::handle_message(mavlink_channel_t chan, const mavlink_message_t &
 
     // call each instance
     for (uint8_t instance = 0; instance < AP_CAMERA_MAX_INSTANCES; instance++) {
+        // if(_backends[instance] == nullptr) {
+        //     gcs().send_text(MAV_SEVERITY_WARNING, "AP_Camera::handle_message instance is null");
+        //     continue;
+        // }
         if (_backends[instance] != nullptr) {
+            // gcs().send_text(MAV_SEVERITY_WARNING, "Instance Sent to backend");
             _backends[instance]->handle_message(chan, msg);
         }
     }
@@ -401,6 +407,8 @@ MAV_RESULT AP_Camera::handle_command(const mavlink_command_int_t &packet)
 #endif
         return MAV_RESULT_UNSUPPORTED;
     case MAV_CMD_CAMERA_TRACK_RECTANGLE:
+    gcs().send_text(MAV_SEVERITY_WARNING, "Received till AP_Camera.cpp");
+        // fall through to MAV_CMD_CAMERA_START_TRACKING
 #if AP_CAMERA_TRACKING_ENABLED
         if (set_tracking(TrackingType::TRK_RECTANGLE, Vector2f{packet.param1, packet.param2}, Vector2f{packet.param3, packet.param4})) {
             return MAV_RESULT_ACCEPTED;
@@ -580,6 +588,7 @@ void AP_Camera::send_camera_information(mavlink_channel_t chan)
     // call each instance
     for (uint8_t instance = 0; instance < AP_CAMERA_MAX_INSTANCES; instance++) {
         if (_backends[instance] != nullptr) {
+            gcs().send_text(MAV_SEVERITY_WARNING,"Camera Instance send to backend");
             _backends[instance]->send_camera_information(chan);
         }
     }

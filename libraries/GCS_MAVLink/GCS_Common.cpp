@@ -3653,9 +3653,11 @@ MAV_RESULT GCS_MAVLINK::handle_command_camera(const mavlink_command_int_t &packe
 {
     AP_Camera *camera = AP::camera();
     if (camera == nullptr) {
+        gcs().send_text(MAV_SEVERITY_WARNING,"Instance is null");
         return MAV_RESULT_UNSUPPORTED;
     }
 
+    gcs().send_text(MAV_SEVERITY_WARNING,"Received till GCS_common.cpp");
     return camera->handle_command(packet);
 }
 #endif
@@ -4127,8 +4129,10 @@ void GCS_MAVLINK::handle_message(const mavlink_message_t &msg)
         {
             AP_Camera *camera = AP::camera();
             if (camera == nullptr) {
+                gcs().send_text(MAV_SEVERITY_WARNING, "Info is not received - camera instance is null");
                 return;
             }
+            // gcs().send_text(MAV_SEVERITY_WARNING, "Received till GCS_common.cpp sent to AP_Camera");
             camera->handle_message(chan, msg);
         }
         break;
