@@ -19,7 +19,7 @@ bool AP_Camera_Tracking::set_tracking(TrackingType tracking_type, const Vector2f
             }
             break;
         case TrackingType::TRK_RECTANGLE:
-        gcs().send_text(MAV_SEVERITY_WARNING, "Recieved at AP_Camera_tracking.cpp");
+        // gcs().send_text(MAV_SEVERITY_WARNING, "Recieved at AP_Camera_tracking.cpp");
             if (!(_cam_info.flags & CAMERA_CAP_FLAGS_HAS_TRACKING_RECTANGLE)) {
                return false;
             }

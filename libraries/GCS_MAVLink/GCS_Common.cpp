@@ -3657,7 +3657,7 @@ MAV_RESULT GCS_MAVLINK::handle_command_camera(const mavlink_command_int_t &packe
         return MAV_RESULT_UNSUPPORTED;
     }
 
-    gcs().send_text(MAV_SEVERITY_WARNING,"Received till GCS_common.cpp");
+    // gcs().send_text(MAV_SEVERITY_WARNING,"Received till GCS_common.cpp");
     return camera->handle_command(packet);
 }
 #endif

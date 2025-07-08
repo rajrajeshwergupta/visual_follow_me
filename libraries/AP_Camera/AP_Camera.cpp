@@ -407,7 +407,7 @@ MAV_RESULT AP_Camera::handle_command(const mavlink_command_int_t &packet)
 #endif
         return MAV_RESULT_UNSUPPORTED;
     case MAV_CMD_CAMERA_TRACK_RECTANGLE:
-    gcs().send_text(MAV_SEVERITY_WARNING, "Received till AP_Camera.cpp");
+    // gcs().send_text(MAV_SEVERITY_WARNING, "Received till AP_Camera.cpp");
         // fall through to MAV_CMD_CAMERA_START_TRACKING
 #if AP_CAMERA_TRACKING_ENABLED
         if (set_tracking(TrackingType::TRK_RECTANGLE, Vector2f{packet.param1, packet.param2}, Vector2f{packet.param3, packet.param4})) {
@@ -588,7 +588,7 @@ void AP_Camera::send_camera_information(mavlink_channel_t chan)
     // call each instance
     for (uint8_t instance = 0; instance < AP_CAMERA_MAX_INSTANCES; instance++) {
         if (_backends[instance] != nullptr) {
-            gcs().send_text(MAV_SEVERITY_WARNING,"Camera Instance send to backend");
+            // gcs().send_text(MAV_SEVERITY_WARNING,"Camera Instance send to backend");
             _backends[instance]->send_camera_information(chan);
         }
     }
