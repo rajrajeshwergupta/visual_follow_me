@@ -484,7 +484,7 @@ void AP_Mount_Backend::write_log(uint64_t timestamp_us)
 // get poi information.  Returns true on success and fills in gimbal attitude, location and poi location
 bool AP_Mount_Backend::get_poi(uint8_t instance, Quaternion &quat, Location &loc, Location &poi_loc)
 {
-    gcs().send_text(MAV_SEVERITY_INFO, "AP Mount backend init....");
+    // gcs().send_text(MAV_SEVERITY_INFO, "AP Mount backend init....");
     WITH_SEMAPHORE(poi_calculation.sem);
 
     // record time of request
@@ -506,14 +506,14 @@ bool AP_Mount_Backend::get_poi(uint8_t instance, Quaternion &quat, Location &loc
     quat = poi_calculation.att_quat;
     loc = poi_calculation.loc;
     poi_loc = poi_calculation.poi_loc;
-    gcs().send_text(MAV_SEVERITY_INFO, "LATLON sent success from backend ...");
+    // gcs().send_text(MAV_SEVERITY_INFO, "LATLON sent success from backend ...");
     return true;
 }
 
 // calculate the Location that the gimbal is pointing at
 void AP_Mount_Backend::calculate_poi()
 {
-    gcs().send_text(MAV_SEVERITY_INFO, "lat_lon calculation init ...");
+    // gcs().send_text(MAV_SEVERITY_INFO, "lat_lon calculation init ...");
     while (true) {
         // run this loop at 10hz
         hal.scheduler->delay(100);

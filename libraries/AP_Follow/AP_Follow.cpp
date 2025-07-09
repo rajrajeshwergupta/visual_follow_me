@@ -201,7 +201,7 @@ bool AP_Follow::get_target_location_and_velocity(Location &loc, Vector3f &vel_ne
         Quaternion quat;
         Location poi_loc;
         if (AP_Camera::get_singleton()->is_tracking_object_visible(0)) {
-            gcs().send_text(MAV_SEVERITY_INFO, "Calling get_poi...");
+            // gcs().send_text(MAV_SEVERITY_INFO, "Calling get_poi...");
             if (AP_Mount::get_singleton()->get_poi(instance,quat,loc,poi_loc)) {
                 poi_loc.change_alt_frame(last_loc.get_alt_frame());
                 if (last_loc.lat == poi_loc.lat && last_loc.lng == poi_loc.lng && last_loc.alt == poi_loc.alt) {
@@ -217,7 +217,7 @@ bool AP_Follow::get_target_location_and_velocity(Location &loc, Vector3f &vel_ne
         } else {
             printf("No object detected");
             return false;
-            gcs().send_text(MAV_SEVERITY_WARNING, "Follow: No object detected by camera tracking.");
+            // gcs().send_text(MAV_SEVERITY_WARNING, "Follow: No object detected by camera tracking.");
 
         }
 
