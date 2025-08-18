@@ -1832,6 +1832,14 @@ public:
     bool allows_arming(AP_Arming::Method method) const override { return false; }
     bool is_autopilot() const override { return true; }
 
+    void set_yaw_state(float yaw_cd, float yaw_rate_cds){
+        _external_yaw_cd = yaw_cd;
+        _external_yaw_rate_cds = yaw_rate_cds;
+        _external_yaw_valid = true;
+        _last_ext_yaw_ms = AP_HAL::millis();
+    }
+    void note_external_yaw_update(){_last_ext_yaw_ms= AP_HAL::millis();             }
+
 protected:
 
     const char *name() const override { return "FOLLOW"; }
@@ -1843,6 +1851,13 @@ protected:
     int32_t wp_bearing() const override;
 
     uint32_t last_log_ms;   // system time of last time desired velocity was logging
+
+    // uint32_t _last_ext_yaw_ms; // system time of last external yaw update
+    float _external_yaw_cd = 0.0f;
+    float _external_yaw_rate_cds = 0.0f;
+    uint32_t _last_ext_yaw_ms = 0;
+    bool _external_yaw_valid = false;
+
 };
 #endif
 

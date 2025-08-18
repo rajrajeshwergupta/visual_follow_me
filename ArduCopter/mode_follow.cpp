@@ -58,7 +58,9 @@ void ModeFollow::run()
     // variables to be sent to velocity controller
     Vector3f desired_velocity_neu_cms;
     bool use_yaw = false;
+    bool use_yaw_rate = false;
     float yaw_cd = 0.0f;
+    float yaw_rate_cds = 0.0f;
 
     Vector3f dist_vec;  // vector to lead vehicle
     Vector3f dist_vec_offs;  // vector to lead vehicle + offset
@@ -130,7 +132,13 @@ void ModeFollow::run()
                 break;
             }
 
-            case AP_Follow::YAW_BEHAVE_NONE:
+            case AP_Follow::YAW_BEHAVE_NONE:{
+                if (_external_yaw_valid && (AP_HAL::millis() - _last_ext_yaw_ms<500)){
+                    yaw_rate_cds = _external_yaw_rate_cds;
+                    use_yaw_rate =true;
+                    gcs().send_text(MAV_SEVERITY_WARNING, "received in mode_follow.cpp");
+                }
+            }
             default:
                 // do nothing
                break;
@@ -146,7 +154,7 @@ void ModeFollow::run()
         last_log_ms = now;
     }
     // re-use guided mode's velocity controller (takes NEU)
-    ModeGuided::set_velocity(desired_velocity_neu_cms, use_yaw, yaw_cd, false, 0.0f, false, log_request);
+    ModeGuided::set_velocity(desired_velocity_neu_cms, use_yaw, yaw_cd, use_yaw_rate, yaw_rate_cds, false, log_request);
 
     ModeGuided::run();
 }

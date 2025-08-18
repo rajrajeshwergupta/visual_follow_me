@@ -1285,8 +1285,17 @@ void GCS_MAVLINK_Copter::handle_message_set_position_target_local_ned(const mavl
         mavlink_set_position_target_local_ned_t packet;
         mavlink_msg_set_position_target_local_ned_decode(&msg, &packet);
 
-        // exit if vehicle is not in Guided mode or Auto-Guided mode
-        if (!copter.flightmode->in_guided_mode()) {
+        const bool is_follow_mode = (copter.flightmode == &copter.mode_follow);
+
+        // if (!is_follow_mode){
+        //     gcs().send_text(MAV_SEVERITY_WARNING, "Not in follow mode");
+        // }     
+
+        // Use this bool Check if we're in Follow mode with external yaw enabled
+        // const bool follow_ext_yaw = is_follow_mode && g2.follow.option_is_enabled(AP_Follow::Option::EXTERNAL_YAW_ENABLE);
+
+        // exit if vehicle is not in Guided mode or Auto-Guided mode or Follow Mode
+        if (!copter.flightmode->in_guided_mode() && !is_follow_mode) {
             return;
         }
 
@@ -1310,6 +1319,25 @@ void GCS_MAVLINK_Copter::handle_message_set_position_target_local_ned(const mavl
         // Force inputs are not supported
         // Do not accept command if force_set is true and acc_ignore is false
         if (force_set && !acc_ignore) {
+            return;
+        }
+
+        if (is_follow_mode) {
+            if(!yaw_ignore || !yaw_rate_ignore){
+               float yaw_cd = 0.0f;
+            //    bool yaw_relative = false;
+               float yaw_rate_cds = 0.0f;
+               
+               if(!yaw_ignore){
+                yaw_cd = ToDeg(packet.yaw)* 100.0f;
+                // yaw_relative = packet.coordinate_frame == MAV_FRAME_BODY_NED || packet.coordinate_frame == MAV_FRAME_BODY_OFFSET_NED;
+               }
+               if(!yaw_rate_ignore){
+                yaw_rate_cds = ToDeg(packet.yaw_rate) * 100.0f;
+               }
+               gcs().send_text(MAV_SEVERITY_WARNING, "Mavlink message fwd to mode_follow.cpp");               
+               copter.mode_follow.set_yaw_state(yaw_cd, yaw_rate_cds);
+            }   
             return;
         }
 
@@ -1371,6 +1399,7 @@ void GCS_MAVLINK_Copter::handle_message_set_position_target_local_ned(const mavl
         }
 
         // send request
+        gcs().send_text(MAV_SEVERITY_WARNING, "Mavlink message fwd to mode_guided.cpp");
         if (!pos_ignore && !vel_ignore) {
             copter.mode_guided.set_destination_posvelaccel(pos_vector, vel_vector, accel_vector, !yaw_ignore, yaw_cd, !yaw_rate_ignore, yaw_rate_cds, yaw_relative);
         } else if (pos_ignore && !vel_ignore) {
