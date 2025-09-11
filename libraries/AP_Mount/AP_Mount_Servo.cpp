@@ -3,6 +3,7 @@
 
 #include <AP_AHRS/AP_AHRS.h>
 #include <GCS_MAVLink/GCS_MAVLink.h>
+#include <GCS_MAVLink/GCS.h>
 
 extern const AP_HAL::HAL& hal;
 
@@ -22,11 +23,15 @@ void AP_Mount_Servo::init()
         _open_idx = SRV_Channel::k_mount2_open;
     }
     AP_Mount_Backend::init();
+    gcs().send_text(MAV_SEVERITY_DEBUG, "----------Initialising SERVO INIT---------------------\n");
+
 }
 
 // update mount position - should be called periodically
 void AP_Mount_Servo::update()
 {
+    gcs().send_text(MAV_SEVERITY_DEBUG, "----------Initialising SERVO UPDATE---------------------\n");
+
     // change to RC_TARGETING mode if RC input has changed
     set_rctargeting_on_rcinput_change();
 

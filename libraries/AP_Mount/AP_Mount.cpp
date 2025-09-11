@@ -16,10 +16,13 @@
 #include "AP_Mount_Xacti.h"
 #include "AP_Mount_Viewpro.h"
 #include "AP_Mount_Topotek.h"
+#include "AP_Mount_CADDX.h"
 #include <stdio.h>
 #include <AP_Math/location.h>
 #include <SRV_Channel/SRV_Channel.h>
 #include <AP_Logger/AP_Logger.h>
+#include <GCS_MAVLink/GCS.h>
+
 
 const AP_Param::GroupInfo AP_Mount::var_info[] = {
 
@@ -52,6 +55,8 @@ AP_Mount::AP_Mount()
 // init - detect and initialise all mounts
 void AP_Mount::init()
 {
+        gcs().send_text(MAV_SEVERITY_DEBUG, "-------Initialising  driver---------\n");
+
     // check init has not been called before
     if (_num_instances != 0) {
         return;
@@ -118,6 +123,7 @@ void AP_Mount::init()
 
 #if HAL_MOUNT_SERVO_ENABLED
         // check for BrushlessPWM mounts (uses Servo backend)
+
         case Type::BrushlessPWM:
             _backends[instance] = NEW_NOTHROW AP_Mount_Servo(*this, _params[instance], false, instance);
             _num_instances++;
@@ -166,7 +172,17 @@ void AP_Mount::init()
             serial_instance++;
             break;
 #endif // HAL_MOUNT_TOPOTEK_ENABLED
+#if HAL_MOUNT_CADDX_ENABLED
+        // check for CADDX gimbal
+        case Type::CADDX:
+            _backends[instance] = NEW_NOTHROW AP_Mount_CADDX(*this, _params[instance], instance, serial_instance);
+            _num_instances++;
+            serial_instance++;
+            break;
+#endif // HAL_MOUNT_CADDX_ENABLED
         }
+
+        //gcs().send_text(MAV_SEVERITY_DEBUG, "----------HAL_MOUNT_SERVO_ENABLED---------------------\n");
 
         // init new instance
         if (_backends[instance] != nullptr) {
